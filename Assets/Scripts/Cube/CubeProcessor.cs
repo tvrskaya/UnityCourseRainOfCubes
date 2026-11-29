@@ -26,12 +26,10 @@ public class CubeProcessor : MonoBehaviour
         {
             cube.gameObject.AddComponent<ProcessedCube>();
 
-            cube.gameObject.GetComponent<Renderer>().material.color = Random.ColorHSV();
-
-            cube.PlatformTouched -= ProcessCubeTouched;
-
             float timeToRemove = Random.Range(_minRemoveTime, _maxRemoveTime);
 
+            cube.gameObject.GetComponent<Renderer>().material.color = Random.ColorHSV();
+            
             _spawner.RemoveDelayed(cube, timeToRemove);
         }
     }
