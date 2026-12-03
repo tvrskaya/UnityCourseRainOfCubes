@@ -1,11 +1,24 @@
 using UnityEngine;
 
-public class CubeSpawner : Objectpawner<Cube>
+public class CubeSpawner : ObjectSpawner<Cube>
 {
-    protected override void ActionOnGet(GameObject obj)
+    [SerializeField] private CubeProcessor _cubeProcessor;
+
+    protected override void ActionOnGet(Cube cube)
     {
-        base.ActionOnGet(obj);
-        if (obj.TryGetComponent<ProcessedCube>(out var component))
-            Destroy(component);
+        cube.ResetVelocity();
+        cube.SetColor(Prefab.GetColor());
+        cube.MakeUntouched();
+
+        cube.PlatformTouched += _cubeProcessor.ProcessCubeTouched;
+
+        base.ActionOnGet(cube);
+    }
+
+    protected override void ProcessOnRelease(Cube cube)
+    {
+        cube.PlatformTouched -= _cubeProcessor.ProcessCubeTouched;
+
+        base.ProcessOnRelease(cube);
     }
 }

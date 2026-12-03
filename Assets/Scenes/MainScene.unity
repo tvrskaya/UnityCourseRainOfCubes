@@ -560,9 +560,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11d433b59a8e303459c17e14db415194, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BombsCount
-  _spawnedCount: {fileID: 135110418}
-  _createdCount: {fileID: 135110417}
-  _activeCount: {fileID: 135110416}
+  _spawnedCountLabel: {fileID: 135110418}
+  _createdCountLabel: {fileID: 135110417}
+  _activeCountLabel: {fileID: 135110416}
   _spawner: {fileID: 1985749407}
 --- !u!1 &252718922
 GameObject:
@@ -1848,9 +1848,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1f70e3a57f1835a4fadc9211fc24f454, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CubesCount
-  _spawnedCount: {fileID: 1506661804}
-  _createdCount: {fileID: 1506661803}
-  _activeCount: {fileID: 1506661802}
+  _spawnedCountLabel: {fileID: 1506661804}
+  _createdCountLabel: {fileID: 1506661803}
+  _activeCountLabel: {fileID: 1506661802}
   _spawner: {fileID: 1805165861}
 --- !u!114 &1506661802 stripped
 MonoBehaviour:

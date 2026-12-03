@@ -20,16 +20,16 @@ public class CubeProcessor : MonoBehaviour
         _timer.TimerExhausted -= ProcessTimerExhausted;
     }
 
-    private void ProcessCubeTouched(Cube cube)
+    public void ProcessCubeTouched(Cube cube)
     {
-        if (cube.TryGetComponent<ProcessedCube>(out _) == false)
+        if (cube.IsTouched == false)
         {
-            cube.gameObject.AddComponent<ProcessedCube>();
+            cube.MakeTouched();
 
             float timeToRemove = Random.Range(_minRemoveTime, _maxRemoveTime);
 
-            cube.gameObject.GetComponent<Renderer>().material.color = Random.ColorHSV();
-            
+            cube.SetColor(Random.ColorHSV());
+
             _spawner.RemoveDelayed(cube, timeToRemove);
         }
     }
@@ -39,7 +39,6 @@ public class CubeProcessor : MonoBehaviour
         var randomPositionInCircle = Random.insideUnitCircle * _creationRadius;
         Vector3 position = new Vector3(randomPositionInCircle.x, 0, randomPositionInCircle.y) + transform.position;
 
-        var cube = _spawner.SpawnInPosition(position);
-        cube.PlatformTouched += ProcessCubeTouched;
+        _spawner.SpawnInPosition(position);
     }
 }

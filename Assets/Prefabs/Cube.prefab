@@ -153,3 +153,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed957551c9b2c674388f8880bf27db09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Cube
+  _renderer: {fileID: 2005723991196225606}
+  _rigidbody: {fileID: 7767862575915672570}

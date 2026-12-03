@@ -11,6 +11,9 @@ public class Bomb : MonoBehaviour
     private const float ExplosionRadius = 5f;
 
     [SerializeField, Min(0f)] private float _explosionForce = 10f;
+    [SerializeField] private Renderer _renderer;
+    [SerializeField] private Rigidbody _rigidbody;
+    [SerializeField] private BombFader _bombFader;
 
     private int _explosionTime;
     private Coroutine _coroutine;
@@ -36,40 +39,38 @@ public class Bomb : MonoBehaviour
         }
     }
 
+    public void ResetVelocity()
+    {
+        _rigidbody.linearVelocity = Vector3.zero;
+    }
+
+    public void SetColor(Color color)
+    {
+        _renderer.material.color = color;
+    }
+
+    public Color GetColor()
+    {
+        return _renderer.sharedMaterial.color;
+    }
+
     private void Explode()
     {
-        Vector3 explosionPosition = transform.position;
-        Collider[] colliders = Physics.OverlapSphere(
-            explosionPosition,
-            ExplosionRadius,
-            Physics.AllLayers,
-            QueryTriggerInteraction.Ignore);
-        HashSet<Rigidbody> affectedBodies = new HashSet<Rigidbody>();
-
-        foreach (Collider collider in colliders)
-        {
-            Rigidbody body = collider.attachedRigidbody;
-
-            if (body == null || body.isKinematic || body.transform == transform || !affectedBodies.Add(body))
-            {
-                continue;
-            }
-
-            body.AddExplosionForce(_explosionForce, explosionPosition, ExplosionRadius, 0f, ForceMode.Impulse);
-        }
+        Exploder.Explode(transform.position,
+                        ExplosionRadius,
+                        Physics.AllLayers,
+                        _explosionForce,
+                        _rigidbody);
 
         BombExploded?.Invoke(this);
     }
 
     private IEnumerator DetonationRoutine()
     {
-        var fader = gameObject.AddComponent<BombFader>();
-        fader.Initialize(_explosionTime);
+        _bombFader.StartFade(_explosionTime);
 
         yield return new WaitForSeconds(_explosionTime);
 
-        Destroy(fader);
-        
         Explode();
 
         _coroutine = null;

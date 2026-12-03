@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1381811121219099085}
   - component: {fileID: 3209558039429539240}
   - component: {fileID: 5803502779161032810}
+  - component: {fileID: -7852307798421875197}
   - component: {fileID: 9021244529094148913}
   - component: {fileID: 5036201631055937421}
   - component: {fileID: 2749379591168787349}
@@ -93,6 +94,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &-7852307798421875197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 220029217808327243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ee6f17eb61e7d34eb2d2ae1e813bdb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BombFader
 --- !u!114 &9021244529094148913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106,6 +119,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bomb
   _explosionForce: 50
+  _renderer: {fileID: 5803502779161032810}
+  _rigidbody: {fileID: 2749379591168787349}
+  _bombFader: {fileID: -7852307798421875197}
 --- !u!135 &5036201631055937421
 SphereCollider:
   m_ObjectHideFlags: 0

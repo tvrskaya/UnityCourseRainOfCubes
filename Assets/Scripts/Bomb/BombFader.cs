@@ -4,31 +4,35 @@ using UnityEngine;
 [RequireComponent(typeof(Renderer))]
 public class BombFader : MonoBehaviour
 {
-    private static readonly float InitialAlpha = 255f;
     private static readonly float MinAlpha = 0f;
 
     private Material _material;
     private Coroutine _fadeCoroutine;
-    private float _fadeTime = 5f;
+    private float _initialAlpha;
     
     private void Awake()
     {
         _material = GetComponent<Renderer>().material;
-    }
-
-    private void Start()
-    {
-        _fadeCoroutine = StartCoroutine(FadingRoutine(_fadeTime));
+        _initialAlpha = _material.color.a;
     }
 
     private void OnDisable()
     {
-        SetAlpha(InitialAlpha);
+        if (_fadeCoroutine != null)
+        {
+            StopCoroutine(_fadeCoroutine);
+            _fadeCoroutine = null;
+        }
+
+        SetAlpha(_initialAlpha);
     }
 
-    public void Initialize(float fadeTime)
+    public void StartFade(float time)
     {
-        _fadeTime = fadeTime;
+        if (_fadeCoroutine != null)
+            StopCoroutine(_fadeCoroutine);
+
+        _fadeCoroutine = StartCoroutine(FadingRoutine(time));
     }
 
     private IEnumerator FadingRoutine(float entireTime)

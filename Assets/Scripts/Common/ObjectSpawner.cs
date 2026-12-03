@@ -3,83 +3,109 @@ using System;
 using UnityEngine;
 using UnityEngine.Pool;
 
-public class Objectpawner<PrefabT> : MonoBehaviour where PrefabT: Component 
+public class ObjectSpawner<TPrefab> : MonoBehaviour where TPrefab : Component
 {
-    [SerializeField] private PrefabT _prefab;
+    [SerializeField] private TPrefab _prefab;
     [SerializeField] private int _poolCapacity = 10;
     [SerializeField] private int _poolMaxSize = 10;
 
-    private ObjectPool<PrefabT> _objectsPool;
+    private ObjectPool<TPrefab> _objectsPool;
 
     public event Action ObjectCreated;
-    public event Action<PrefabT> ObjectSpawned;
+    public event Action<TPrefab> ObjectSpawned;
     public event Action<Vector3> ObjectRemoved;
 
     private void Awake()
     {
-        _objectsPool = new ObjectPool<PrefabT>(
+        _objectsPool = new ObjectPool<TPrefab>(
             createFunc: () => CreateObject(),
-            actionOnGet: (PrefabT obj) => ActionOnGet(obj.gameObject),
-            actionOnRelease: (PrefabT obj) => ProcessOnRelease(obj.gameObject),
-            actionOnDestroy: (PrefabT obj) => ProcessOnDestroy(obj.gameObject),
+            actionOnGet: ActionOnGet,
+            actionOnRelease: (TPrefab obj) => ProcessOnRelease(obj),
+            actionOnDestroy: (TPrefab obj) => ProcessOnDestroy(obj),
             collectionCheck: true,
             defaultCapacity: _poolCapacity,
             maxSize: _poolMaxSize
         );
     }
 
-    public PrefabT SpawnInPosition(Vector3 position)
+    public int SpawnedObjects { get; private set; }
+    public int CreatedObjects { get; private set; }
+    public int ActiveObjects { get; private set; }
+
+    public TPrefab SpawnInPosition(Vector3 position)
     {
         var obj = _objectsPool.Get();
         obj.transform.position = position;
 
-        ObjectSpawned?.Invoke(obj);
+        ProcessObjectSpawned(obj);
 
         return obj;
     }   
 
-    public void Remove(PrefabT instance)
+    public void Remove(TPrefab instance)
     {
         Vector3 position = instance.transform.position;
 
         _objectsPool.Release(instance);
-        ObjectRemoved?.Invoke(position);
+        ProcessObjectRemoved(position);
     }
 
-    public void RemoveDelayed(PrefabT obj, float delay)
+    public void RemoveDelayed(TPrefab obj, float delay)
     {
         StartCoroutine(RemoveDelayedRoutine(obj, delay));
     }
 
-    private IEnumerator RemoveDelayedRoutine(PrefabT obj, float delay)
+    private IEnumerator RemoveDelayedRoutine(TPrefab obj, float delay)
     {
         yield return new WaitForSeconds(delay);
         Remove(obj);
     }
 
-    protected virtual void ActionOnGet(GameObject obj)
-    {
-        obj.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
-        obj.transform.position = Vector3.zero;
-        obj.transform.rotation = Quaternion.identity;
+    protected TPrefab Prefab => _prefab;
 
-        obj.SetActive(true);
-        obj.GetComponent<Renderer>().material.color = _prefab.GetComponent<Renderer>().sharedMaterial.color;
+    protected virtual void ActionOnGet(TPrefab instance)
+    {
+        instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        instance.gameObject.SetActive(true);
     }
 
-    private void ProcessOnRelease(GameObject obj)
+    protected virtual void ProcessOnRelease(TPrefab obj)
     {
         obj.gameObject.SetActive(false);
     }
 
-    private void ProcessOnDestroy(GameObject obj)
+    private void ProcessOnDestroy(TPrefab obj)
     {
-        Destroy(obj);
+        Destroy(obj.gameObject);
     }
 
-    private PrefabT CreateObject()
+    private TPrefab CreateObject()
     {
+        TPrefab instance = Instantiate(_prefab);
+
+        ProcessObjectCreated();
+
+        return instance;
+    }
+
+    private void ProcessObjectCreated()
+    {
+        ++CreatedObjects;
         ObjectCreated?.Invoke();
-        return Instantiate(_prefab);
+    }
+
+    private void ProcessObjectSpawned(TPrefab obj)
+    {
+        ++SpawnedObjects;
+        ++ActiveObjects;
+
+        ObjectSpawned?.Invoke(obj);
+    }
+
+    private void ProcessObjectRemoved(Vector3 position)
+    {
+        --ActiveObjects;
+
+        ObjectRemoved?.Invoke(position);
     }
 }
